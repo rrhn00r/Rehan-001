@@ -20,7 +20,20 @@ Sistem produksi modular untuk membuat video pendek **Animated True Story Short**
 - [Arsitektur](docs/architecture.md)
 - [Identitas visual](docs/visual-identity.md)
 - [Aturan produksi](docs/production-rules.md)
+- [Kontrak data](docs/data-contract.md)
+- [Aturan validasi](docs/validation-rules.md)
 - [Keselamatan](docs/safety.md)
 
+## Validasi proyek
+Pasang dependensi validasi lalu jalankan:
+
+```bash
+python -m pip install -r requirements-validation.txt
+python -m src.validation.validate_project schemas/example-project.json
+python -m unittest discover -s tests -v
+```
+
+Tambahkan `--check-assets` pada perintah validator untuk memeriksa keberadaan aset lokal yang dirujuk.
+
 ## Status
-Fondasi proyek sedang dibangun. Blender, FFmpeg, Master Skill, validasi otomatis, dan pipeline end-to-end belum dinyatakan tersedia sebelum implementasi dan pengujian dilakukan.
+Fondasi proyek, kontrak data, dan validator awal telah ditambahkan. Validator perlu dijalankan di lingkungan Python dengan dependensi terpasang sebelum dianggap teruji. Blender, FFmpeg, Master Skill, dan pipeline end-to-end belum dinyatakan tersedia.
