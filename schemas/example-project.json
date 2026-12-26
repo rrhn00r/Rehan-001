@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "project": {
+    "id": "example-lighthouse-mystery",
+    "title": "Contoh Proyek Cerita Nyata",
+    "logline": "Contoh struktur proyek; isi cerita ini bukan klaim sejarah.",
+    "language": "id-ID",
+    "target_duration_ms": 30000,
+    "created_date": "2026-12-27",
+    "output": {
+      "width": 1280,
+      "height": 720,
+      "fps": 24,
+      "container": "mp4",
+      "video_codec": "h264",
+      "audio_codec": "aac"
+    }
+  },
+  "research": {
+    "sources": [],
+    "claims": [],
+    "open_questions": [
+      "Ganti contoh ini dengan pertanyaan riset untuk cerita yang dipilih."
+    ]
+  },
+  "script": {
+    "narrator_style": "tenang, jelas, sedikit misterius, objektif",
+    "segments": [
+      {
+        "id": "opening-hook",
+        "start_ms": 0,
+        "end_ms": 5000,
+        "text": "[Tulis hook setelah fakta dan sumber diverifikasi.]",
+        "delivery_note": "Bangun rasa ingin tahu tanpa membuat klaim yang tidak didukung.",
+        "claim_ids": []
+      }
+    ]
+  },
+  "visual": {
+    "style_profile": "high-contrast-minimalist-2d-on-3d",
+    "palette": ["#000000", "#FFFFFF", "#E53935", "#FBC02D"],
+    "scenes": [
+      {
+        "id": "opening-scene",
+        "start_ms": 0,
+        "end_ms": 5000,
+        "environment": "ruang abstrak low-poly minimalis",
+        "characters": [],
+        "camera": {
+          "shot": "wide",
+          "movement": "slow-push-in",
+          "lens_mm": 35
+        },
+        "beats": [
+          {
+            "id": "opening-image",
+            "description": "Visual abstrak untuk memperkenalkan pertanyaan utama.",
+            "treatment": "abstract",
+            "claim_ids": [],
+            "notes": "Bukan rekonstruksi peristiwa sejarah."
+          }
+        ],
+        "asset_paths": []
+      }
+    ]
+  },
+  "audio": {
+    "tracks": []
+  },
+  "subtitles": {
+    "enabled": true,
+    "format": "srt",
+    "cues": [
+      {
+        "id": "opening-caption",
+        "start_ms": 0,
+        "end_ms": 3000,
+        "text": "[Caption pembuka]"
+      }
+    ]
+  },
+  "render": {
+    "engine": "blender-eevee",
+    "resolution": {
+      "width": 1280,
+      "height": 720
+    },
+    "fps": 24,
+    "output_path": "output/example.mp4",
+    "samples": 32
+  },
+  "quality_control": {
+    "items": [
+      {
+        "id": "research-review",
+        "category": "research",
+        "status": "not_checked",
+        "notes": "Belum ada klaim faktual atau sumber yang dimasukkan."
+      },
+      {
+        "id": "visual-review",
+        "category": "visual",
+        "status": "not_checked",
+        "notes": "Contoh scene belum dirender."
+      }
+    ]
+  }
+}
