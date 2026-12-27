@@ -19,7 +19,8 @@ class ProductionFoundationTests(unittest.TestCase):
     def test_ffmpeg_command_maps_voiceover_and_soft_subtitles(self):
         command = build_ffmpeg_command("ffmpeg", Path("render.mp4"), Path("final.mp4"),
                                        Path("voice.wav"), Path("captions.srt"))
-        self.assertIn("1:a:0", command)
+        self.assertIn("[1:a]asetpts=PTS-STARTPTS", command[command.index("-filter_complex") + 1])
+        self.assertIn("[voice]", command)
         self.assertIn("2:s:0", command)
         self.assertIn("mov_text", command)
         self.assertIn("-n", command)
