@@ -23,9 +23,10 @@ Sistem produksi modular untuk membuat video pendek **Animated True Story Short**
 - [Aturan produksi](docs/production-rules.md)
 - [Kontrak data](docs/data-contract.md)
 - [Aturan validasi](docs/validation-rules.md)
+- [Integrasi Skill dan runtime check](docs/skill-integration.md)
 - [Keselamatan](docs/safety.md)
 
-## Validasi proyek
+## Validasi proyek dan integrasi Skill
 Pasang dependensi validasi lalu jalankan:
 
 ```bash
@@ -36,8 +37,10 @@ python -m unittest discover -s tests -v
 
 Tambahkan `--check-assets` pada perintah validator untuk memeriksa keberadaan aset lokal yang dirujuk.
 
+GitHub Actions menjalankan pemeriksaan data dan integrasi file secara otomatis pada push ke `main` dan pull request. Lihat [panduan integrasi](docs/skill-integration.md). Pemeriksaan ini tidak membuktikan Claude Code mendeteksi Skill atau bahwa Blender/FFmpeg berjalan.
+
 ## Menggunakan Master Skill
 Pada Claude Code yang mendukung Agent Skills, Skill dapat dipanggil dengan `/master-production`. Skill juga dapat digunakan sebagai instruksi workflow dengan membaca file `.claude/skills/master-production/SKILL.md` pada host yang mendukung format tersebut. Dukungan dan pemanggilan bergantung pada aplikasi/versi host; keberadaan file di repository tidak otomatis memasang atau mengaktifkan Skill.
 
 ## Status
-Fondasi proyek, kontrak data, validator awal, dan instruksi Master Production Skill telah ditambahkan. Validator dan Skill perlu diuji di host sasaran sebelum dianggap operasional. Blender, FFmpeg, dan pipeline end-to-end belum dinyatakan tersedia.
+Fondasi proyek, kontrak data, validator, Master Production Skill, dan pemeriksaan integrasi repository telah ditambahkan. Runtime Skill pada host Claude Code masih perlu diverifikasi di instalasi sasaran. Blender, FFmpeg, dan pipeline end-to-end belum dinyatakan tersedia.

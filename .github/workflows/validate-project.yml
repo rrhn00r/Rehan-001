@@ -1,0 +1,39 @@
+name: Validate project
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validation:
+    name: Project data and Skill integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-validation.txt
+
+      - name: Install validation dependency
+        run: python -m pip install -r requirements-validation.txt
+
+      - name: Validate example project
+        run: python -m src.validation.validate_project schemas/example-project.json
+
+      - name: Run unit and Skill integration tests
+        run: python -m unittest discover -s tests -v
