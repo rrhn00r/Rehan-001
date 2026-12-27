@@ -1,15 +1,16 @@
-"""Generate a basic Rehn 2.5D scene animation inside Blender.
+"""Generate a procedural Rehn 2.5D scene animation inside Blender.
 
-Run with:
+Run:
   blender --background --python src/production/blender_scene.py -- \
     --project schemas/example-project.json --output output/visual-only.mp4
 
-This procedural starter is not a finished art-direction or quality guarantee.
+The renderer is a reusable geometric foundation, not a finished art-direction
+or factual reconstruction guarantee. Requires Blender installed locally.
 """
 from __future__ import annotations
+
 import argparse
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -20,24 +21,15 @@ if str(REPOSITORY_ROOT) not in sys.path:
 
 def _arguments() -> argparse.Namespace:
     raw = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    parser = argparse.ArgumentParser(description="Generate a basic Blender animation from Rehn project JSON.")
+    parser = argparse.ArgumentParser(description="Generate a Rehn animation from project JSON.")
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     return parser.parse_args(raw)
 
 
-def _material(name: str, hex_color: str):
-    import bpy
-    color = hex_color.lstrip("#")
-    rgb = tuple(int(color[index:index + 2], 16) / 255 for index in (0, 2, 4))
-    material = bpy.data.materials.new(name=name)
-    material.diffuse_color = (*rgb, 1.0)
-    return material
-
-
 def _key_visibility(obj, start_frame: int, end_frame: int) -> None:
     obj.hide_render = True
-    obj.keyframe_insert(data_path="hide_render", frame=max(0, start_frame - 1))
+    obj.keyframe_insert(data_path="hide_render", frame=max(1, start_frame - 1))
     obj.hide_render = False
     obj.keyframe_insert(data_path="hide_render", frame=start_frame)
     obj.keyframe_insert(data_path="hide_render", frame=end_frame)
@@ -50,96 +42,33 @@ def _key_visibility(obj, start_frame: int, end_frame: int) -> None:
                 point.interpolation = "CONSTANT"
 
 
-def _look_at(obj, target) -> None:
-    obj.rotation_euler = (target - obj.location).to_track_quat("-Z", "Y").to_euler()
+def _build_materials(palette: list[str]) -> dict:
+    from src.production.blender_assets import create_material
+
+    colors = palette or ["#111111", "#FFFFFF", "#E53935", "#FBC02D"]
+    created = [create_material(f"Rehn-Palette-{index}", color)
+               for index, color in enumerate(colors)]
+    return {
+        "dark": created[0],
+        "light": created[1] if len(created) > 1 else created[0],
+        "accent": created[2] if len(created) > 2 else created[-1],
+        "mid": created[3] if len(created) > 3 else created[-1],
+    }
 
 
-def build(project: dict, output_path: Path) -> None:
+def _clear_scene() -> None:
     import bpy
-    from mathutils import Vector
-
-    visual, render = project["visual"], project["render"]
-    output_settings = project["project"]["output"]
-    scenes = visual["scenes"]
-    if not scenes:
-        raise ValueError("visual.scenes tidak boleh kosong.")
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
 
-    palette = visual.get("palette") or ["#111111", "#FFFFFF", "#E53935", "#FBC02D"]
-    materials = [_material(f"Rehn Palette {i}", color) for i, color in enumerate(palette)]
-    dark = materials[0]
-    light = materials[1] if len(materials) > 1 else dark
-    accent = materials[2] if len(materials) > 2 else light
-    if bpy.context.scene.world is None:
-        bpy.context.scene.world = bpy.data.worlds.new("Rehn World")
-    bpy.context.scene.world.color = (0.025, 0.025, 0.025)
 
-    bpy.ops.object.camera_add(location=(0, -12, 5))
-    camera = bpy.context.object
-    camera.name = "Rehn Camera"
-    first_lens = scenes[0].get("camera", {}).get("lens_mm", 45)
-    camera.data.lens = first_lens
-    _look_at(camera, Vector((0, 0, 1.2)))
-    bpy.context.scene.camera = camera
+def _configure_render(project: dict, output_path: Path) -> None:
+    import bpy
 
-    bpy.ops.object.light_add(type="AREA", location=(0, -5, 8))
-    light_obj = bpy.context.object
-    light_obj.data.energy = 1500
-    light_obj.data.shape = "DISK"
-    light_obj.data.size = 8
-    _look_at(light_obj, Vector((0, 0, 0)))
-
-    bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -0.05))
-    floor = bpy.context.object
-    floor.name = "Rehn Ground"
-    floor.data.materials.append(dark)
-
-    fps = int(output_settings["fps"])
-    duration_frames = max(1, round(project["project"]["target_duration_ms"] * fps / 1000))
-    for index, item in enumerate(scenes):
-        start_frame = max(1, round(item["start_ms"] * fps / 1000) + 1)
-        end_frame = max(start_frame, round(item["end_ms"] * fps / 1000))
-        scene_material = materials[index % len(materials)]
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0.8, 1.0))
-        backdrop = bpy.context.object
-        backdrop.name = f"Scene {item['id']} Backdrop"
-        backdrop.scale = (5.5, 0.25, 3.2)
-        backdrop.data.materials.append(scene_material)
-        _key_visibility(backdrop, start_frame, end_frame)
-
-        beat = item["beats"][0]
-        bpy.ops.object.text_add(location=(-4.2, -0.15, 2.2), rotation=(math.radians(90), 0, 0))
-        caption = bpy.context.object
-        caption.name = f"Scene {item['id']} Caption"
-        caption.data.body = beat["description"][:90]
-        caption.data.size = 0.38
-        caption.data.extrude = 0.002
-        caption.data.materials.append(light if index % len(materials) == 0 else dark)
-        _key_visibility(caption, start_frame, end_frame)
-
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=0.55, location=(0, -0.5, 0.75))
-        symbol = bpy.context.object
-        symbol.name = f"Scene {item['id']} Abstract Symbol"
-        symbol.scale = (1.0, 0.45, 1.0)
-        symbol.data.materials.append(accent)
-        _key_visibility(symbol, start_frame, end_frame)
-
-        movement = item.get("camera", {}).get("movement", "").lower()
-        if movement in {"slow-push-in", "push-in", "dolly-in"}:
-            camera.keyframe_insert(data_path="location", frame=start_frame)
-            camera.location.x = 0
-            camera.location.y = -10.5
-            camera.location.z = 4.4
-            _look_at(camera, Vector((0, 0, 1.2)))
-            camera.keyframe_insert(data_path="location", frame=end_frame)
-            camera.location = (0, -12, 5)
-            _look_at(camera, Vector((0, 0, 1.2)))
-            camera.keyframe_insert(data_path="location", frame=end_frame + 1)
-
+    render = project["render"]
+    output = project["project"]["output"]
     scene = bpy.context.scene
-    scene.frame_start, scene.frame_end = 1, duration_frames
-    scene.render.fps = fps
+    scene.render.fps = int(output["fps"])
     scene.render.resolution_x = int(render["resolution"]["width"])
     scene.render.resolution_y = int(render["resolution"]["height"])
     scene.render.resolution_percentage = 100
@@ -147,13 +76,91 @@ def build(project: dict, output_path: Path) -> None:
     scene.render.ffmpeg.format = "MPEG4"
     scene.render.ffmpeg.codec = "H264"
     scene.render.ffmpeg.audio_codec = "AAC"
-    scene.render.filepath = str(output_path.resolve())
-    scene.render.engine = "BLENDER_EEVEE_NEXT" if bpy.app.version >= (4, 2, 0) else "BLENDER_EEVEE"
+    scene.render.filepath = str(output_path)
+    scene.render.engine = ("BLENDER_EEVEE_NEXT"
+                           if bpy.app.version >= (4, 2, 0) else "BLENDER_EEVEE")
     if render["engine"] == "blender-cycles":
         scene.render.engine = "CYCLES"
         scene.cycles.samples = int(render.get("samples", 32))
     scene.render.image_settings.color_mode = "RGB"
     scene.view_settings.view_transform = "Standard"
+
+
+def build(project: dict, output_path: Path) -> None:
+    import bpy
+    from mathutils import Vector
+    from src.production.blender_assets import (
+        create_beat_visual, create_environment, create_faceless_character,
+    )
+    from src.production.blender_camera import animate_camera, create_camera
+    from src.production.blender_utils import beat_frame_ranges, caption_word, object_name
+
+    visual = project["visual"]
+    scenes = visual["scenes"]
+    if not scenes:
+        raise ValueError("visual.scenes tidak boleh kosong.")
+    fps = int(project["project"]["output"]["fps"])
+    duration_frames = max(1, round(project["project"]["target_duration_ms"] * fps / 1000))
+    _clear_scene()
+    materials = _build_materials(visual.get("palette", []))
+
+    world = bpy.context.scene.world or bpy.data.worlds.new("Rehn-World")
+    bpy.context.scene.world = world
+    world.color = (0.025, 0.025, 0.025)
+    camera = create_camera(scenes[0])
+
+    bpy.ops.object.light_add(type="AREA", location=(0, -5, 8))
+    key_light = bpy.context.object
+    key_light.name = "Rehn-Key-Light"
+    key_light.data.energy = 1500
+    key_light.data.shape = "DISK"
+    key_light.data.size = 8
+    key_light.rotation_euler = (0.35, 0, 0)
+
+    for scene_index, item in enumerate(scenes):
+        scene_id = object_name(item["id"])
+        start_frame = max(1, round(item["start_ms"] * fps / 1000) + 1)
+        end_frame = max(start_frame, round(item["end_ms"] * fps / 1000))
+        stage_objects = create_environment(scene_id, item.get("environment", ""), materials)
+        for obj in stage_objects:
+            _key_visibility(obj, start_frame, end_frame)
+
+        characters = item.get("characters", [])
+        for character_index, character in enumerate(characters):
+            x = (character_index - (len(characters) - 1) / 2) * 1.7
+            for part in create_faceless_character(
+                object_name(scene_id, character), x, materials
+            ):
+                _key_visibility(part, start_frame, end_frame)
+
+        for beat_index, (beat, beat_start, beat_end) in enumerate(
+            beat_frame_ranges(item, fps)
+        ):
+            visual_obj = create_beat_visual(scene_id, beat, beat_index, materials)
+            _key_visibility(visual_obj, beat_start, beat_end)
+            visual_obj.location.z = 1.0
+            visual_obj.keyframe_insert(data_path="location", frame=beat_start)
+            visual_obj.location.z = 1.35
+            visual_obj.keyframe_insert(data_path="location", frame=beat_start + 3)
+
+            bpy.ops.object.text_add(
+                location=(-4.5, -1.1, 2.65),
+                rotation=(1.57079632679, 0, 0),
+            )
+            caption = bpy.context.object
+            caption.name = object_name(scene_id, beat["id"], "Caption")
+            caption.data.body = caption_word(beat["description"])
+            caption.data.size = 0.72
+            caption.data.extrude = 0.003
+            caption.data.materials.append(materials["light"])
+            _key_visibility(caption, beat_start, beat_end)
+
+        animate_camera(camera, item, start_frame, end_frame)
+
+    scene = bpy.context.scene
+    scene.frame_start, scene.frame_end = 1, duration_frames
+    _configure_render(project, output_path)
+    scene.frame_set(1)
     bpy.ops.render.render(animation=True)
 
 
