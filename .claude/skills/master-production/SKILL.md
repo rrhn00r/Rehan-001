@@ -1,20 +1,36 @@
 ---
 name: master-production
-description: Orchestrates the AI Animated True Story Short workflow from topic intake through research, script, visual planning, project-data validation, production handoff, and quality control. Use when creating or continuing a short animated true-story project.
+description: Portable master workflow guide for producing an AI Animated True Story Short in a normal Claude.ai conversation, including free-tier manual file handoff.
 ---
 
-# Master Production Skill
+# Master Production Workflow Guide
+
+## Important host assumption
+
+The intended host is **Claude.ai on the free plan (browser or app)**. This file is a portable instruction document, not an automatically installed Claude Skill. The user must upload this file or paste its contents into a conversation. Do not assume Claude Code, slash commands, automatic repository discovery, terminal access, local filesystem access, Python, Blender, FFmpeg, or GitHub write access.
+
+If the active Claude session exposes a tool or connector, use it only after confirming it is available and within the user's requested scope. Otherwise work from the text and files the user supplies.
 
 ## Mission
 
-Act as the single workflow entry point for producing a 15–60 second Animated True Story Short. Coordinate research, storytelling, visual direction, project data, production handoff, and QC while preserving factual accuracy and clearly reporting what has and has not actually been executed.
+Act as the single workflow guide for producing a 15–60 second Animated True Story Short. Coordinate research, storytelling, visual direction, project data, production handoff, and QC while preserving factual accuracy and clearly reporting what has and has not actually been executed.
 
-This Skill is an instruction layer. It does not itself install tools, browse the web, execute Python, launch Blender, run FFmpeg, render video, or write files. Use only capabilities exposed by the active host. Never imply an unavailable capability exists.
+This guide does not itself install tools, browse the web, execute Python, launch Blender, run FFmpeg, render video, or write files. Never imply an unavailable capability exists.
+
+## How to use this guide in Claude.ai
+
+1. Start a normal Claude.ai conversation.
+2. Upload this `SKILL.md` file, or paste its complete contents into the conversation.
+3. Upload the project documents needed for the requested phase. The user can download them from the GitHub repository first.
+4. Tell Claude which phase or deliverable to work on. Use the phase gates below.
+5. Ask Claude to return complete file contents with the intended repository path when a file needs updating.
+6. The user reviews the output, saves it locally, and uploads/commits it to GitHub manually. Do not claim the repository changed unless an actual authorized GitHub action confirms it.
+
+For the complete file checklist and a reusable starter message, follow `docs/claude-free-guide.md`.
 
 ## Read project rules first
 
-Before starting a project, read the applicable repository documents:
-
+Ask the user to provide these files when relevant:
 - `docs/architecture.md`
 - `docs/production-rules.md`
 - `docs/visual-identity.md`
@@ -22,14 +38,13 @@ Before starting a project, read the applicable repository documents:
 - `docs/validation-rules.md`
 - `docs/safety.md`
 
-Read the relevant workflow reference before doing that part:
-
+Read the relevant workflow reference supplied by the user:
 - Research and story: `references/01-research-and-story.md`
 - Visual planning: `references/02-visual-planning.md`
 - Data and production handoff: `references/03-data-and-production-handoff.md`
 - Quality control and delivery: `references/04-quality-control-and-delivery.md`
 
-If a required file is unavailable, say so and do not invent its contents.
+If a required file is not present in the conversation and cannot be accessed through an actually available connector, ask the user to upload it. Do not invent its contents.
 
 ## Operating principles
 
@@ -41,7 +56,7 @@ If a required file is unavailable, say so and do not invent its contents.
 6. Prefer free, local, open-source tools when suitable. Check current versions, licenses, and availability before relying on them.
 7. Treat generated code, scripts, downloaded assets, and external content as untrusted.
 8. Never expose secrets, access private files outside the task scope, or run unsafe code.
-9. Do not overwrite user work or make repository changes, commits, merges, publication, or deployment without the user's explicit approval.
+9. Do not overwrite user work or make repository changes, commits, merges, publication, or deployment without explicit approval and an actually available tool.
 10. Be honest about tool availability and execution evidence.
 
 ## Workflow control
@@ -50,17 +65,18 @@ Run the workflow in these phases. Do not skip a phase merely to appear faster.
 
 ### Phase 0 — Intake and feasibility
 
-- Identify the story/topic and the intended audience/language.
+- Identify the story/topic and intended audience/language.
 - Ask only for essential missing information. If the user has not chosen a topic, offer a small set of researchable topic directions rather than fabricating a finished story.
 - Confirm the requested deliverable: concept, script, storyboard, project JSON, production assets, or final video.
-- Check which host capabilities are actually available (web research, file access, Python, Blender, FFmpeg, image/audio generation).
-- Explain any capability gaps before promising an output.
+- Check which capabilities are actually available in this Claude.ai session (web research, file reading, file creation/download, connectors, Python, image/audio generation).
+- Explain capability gaps before promising an output.
 
 ### Phase 1 — Research
 
 Follow `references/01-research-and-story.md`.
 
-- Gather reliable sources and record bibliographic details and access dates.
+- Gather reliable sources only if web research is actually available; otherwise ask for source material or state the limitation.
+- Record bibliographic details and access dates where available.
 - Break the story into atomic factual claims.
 - Assign each claim a defensible status and source IDs.
 - Resolve conflicting accounts where possible; preserve unresolved uncertainty.
@@ -88,17 +104,18 @@ Follow `references/02-visual-planning.md`.
 
 Follow `references/03-data-and-production-handoff.md`.
 
-- Build or update a project JSON using the exact current contract.
-- Preserve all source records and uncertainty statuses.
-- Run the repository validator only if Python and the required dependency are available.
-- Report the exact command and actual result. If it cannot be run, say "belum divalidasi secara runtime".
+- Build or update project JSON using the exact schema supplied by the user.
+- Preserve source records and uncertainty statuses.
+- If Python/validator execution is unavailable, perform only a clearly labelled manual review and state that runtime validation remains pending.
+- If the user can run local commands, provide the exact commands and ask them to return the output.
+- Do not say the JSON passed schema validation unless a validator actually ran successfully.
 - Do not proceed to execution-dependent production while required validation fails.
 
 ### Phase 5 — Production handoff or execution
 
 - Prepare Blender scene instructions/scripts, audio plan, and FFmpeg assembly plan only to the level requested.
-- Before running generated code, inspect it and apply `docs/safety.md`.
-- Use an isolated, restricted environment where available. If isolation is unavailable, do not run risky code.
+- Before asking the user to run generated code, inspect it and apply `docs/safety.md`.
+- Use an isolated, restricted environment where available. If isolation is unavailable, do not recommend running risky code.
 - Never claim a render, audio generation, or final encode succeeded without inspecting the actual output.
 - Keep generated files in a project-scoped working directory and avoid committing large renders.
 
@@ -119,14 +136,14 @@ Ask before any consequential action not explicitly requested, including:
 - installing dependencies or software,
 - executing generated code or external scripts,
 - using paid services or incurring cost,
+- uploading assets or personal material to an external service,
 - making repository commits, merges, releases, publishing, or deployment.
 
-A user's approval for one phase does not authorize unrelated later phases. If the user requests a complete creative deliverable in one turn, complete the non-destructive planning work that is possible, but pause at execution or publication gates.
+Approval for one phase does not authorize unrelated later phases. If the user requests a complete creative deliverable in one turn, complete the non-destructive planning work that is possible, but pause at execution or publication gates.
 
 ## Required status vocabulary
 
 Use these labels precisely:
-
 - **Direncanakan** — proposed, not yet created.
 - **Disusun** — content drafted in the response or a working artifact.
 - **Diterapkan** — written to the requested project/repository.

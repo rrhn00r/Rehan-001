@@ -11,12 +11,20 @@ class MasterSkillIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.skill_text = SKILL_FILE.read_text(encoding="utf-8")
+        cls.guide_text = (ROOT / "docs" / "claude-free-guide.md").read_text(encoding="utf-8")
+        cls.integration_text = (ROOT / "docs" / "skill-integration.md").read_text(encoding="utf-8")
 
     def test_skill_file_exists_with_required_frontmatter(self):
         self.assertTrue(self.skill_text.startswith("---\n"))
         frontmatter = self.skill_text.split("---\n", 2)[1]
         self.assertRegex(frontmatter, r"(?m)^name: master-production$")
         self.assertRegex(frontmatter, r"(?m)^description: .+")
+
+    def test_skill_targets_normal_claude_ai_not_claude_code(self):
+        self.assertIn("Claude.ai on the free plan", self.skill_text)
+        self.assertIn("not an automatically installed Claude Skill", self.skill_text)
+        self.assertIn("Do not assume Claude Code", self.skill_text)
+        self.assertNotIn("invoke with slash command", self.skill_text)
 
     def test_skill_references_all_required_project_documents(self):
         required = [
@@ -55,6 +63,17 @@ class MasterSkillIntegrationTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue((ROOT / path).is_file())
                 self.assertIn(path, handoff)
+
+    def test_free_plan_guide_contains_manual_upload_and_repository_handoff(self):
+        for phrase in (
+            "Claude gratis di Claude.ai",
+            "Instruksi awal siap salin",
+            "mengunggah",
+            "secara manual",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.guide_text)
+        self.assertIn("docs/claude-free-guide.md", self.integration_text)
 
     def test_skill_contains_explicit_execution_and_approval_boundaries(self):
         for phrase in (
