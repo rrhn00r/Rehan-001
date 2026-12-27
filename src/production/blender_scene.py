@@ -81,11 +81,21 @@ def _configure_render(project: dict, output_path: Path) -> None:
     scene.render.ffmpeg.codec = "H264"
     scene.render.ffmpeg.audio_codec = "AAC"
     scene.render.filepath = str(output_path)
-    scene.render.engine = ("BLENDER_EEVEE_NEXT"
-                           if bpy.app.version >= (4, 2, 0) else "BLENDER_EEVEE")
-    if render["engine"] == "blender-cycles":
+    # Blender distributions expose different EEVEE identifiers.
+    # Select an engine that actually exists in this Blender build.
+    engine_property = scene.render.bl_rna.properties["engine"]
+    available_engines = {item.identifier for item in engine_property.enum_items}
+    if render["engine"] == "blender-cycles" and "CYCLES" in available_engines:
         scene.render.engine = "CYCLES"
         scene.cycles.samples = int(render.get("samples", 32))
+    elif "BLENDER_EEVEE_NEXT" in available_engines:
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+    elif "BLENDER_EEVEE" in available_engines:
+        scene.render.engine = "BLENDER_EEVEE"
+    elif "BLENDER_WORKBENCH" in available_engines:
+        scene.render.engine = "BLENDER_WORKBENCH"
+    else:
+        raise RuntimeError(f"No supported render engine found: {sorted(available_engines)}")
     scene.render.image_settings.color_mode = "RGB"
     scene.view_settings.view_transform = "Standard"
 
