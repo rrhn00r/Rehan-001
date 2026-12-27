@@ -1,0 +1,94 @@
+name: Blender cloud smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blender-smoke-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  blender-smoke:
+    name: Render a short MP4 on GitHub-hosted cloud
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+          blender --version
+          ffmpeg -version | head -n 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-validation.txt
+
+      - name: Install project validation dependency
+        run: python -m pip install -r requirements-validation.txt
+
+      - name: Prepare a lightweight 15-second smoke-test project
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          source = json.loads(Path("schemas/example-project.json").read_text(encoding="utf-8"))
+          source["project"]["target_duration_ms"] = 15000
+          source["project"]["output"]["width"] = 320
+          source["project"]["output"]["height"] = 180
+          source["visual"]["scenes"][0]["start_ms"] = 0
+          source["visual"]["scenes"][0]["end_ms"] = 15000
+          source["render"]["resolution"]["width"] = 320
+          source["render"]["resolution"]["height"] = 180
+          source["render"]["samples"] = 8
+          Path("/tmp/rehn-blender-smoke-project.json").write_text(
+              json.dumps(source, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          PY
+          python -m src.validation.validate_project /tmp/rehn-blender-smoke-project.json --check-assets
+
+      - name: Render MP4 with Blender
+        run: |
+          mkdir -p output
+          blender --background --python src/production/blender_scene.py -- --project /tmp/rehn-blender-smoke-project.json --output output/blender-smoke-test.mp4
+
+      - name: Verify rendered MP4
+        run: |
+          test -s output/blender-smoke-test.mp4
+          ffprobe -v error -select_streams v:0 \
+            -show_entries stream=codec_name,width,height,r_frame_rate \
+            -show_entries format=duration \
+            -of json output/blender-smoke-test.mp4 > output/blender-smoke-metadata.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          metadata = json.loads(Path("output/blender-smoke-metadata.json").read_text())
+          video = metadata["streams"][0]
+          duration = float(metadata["format"]["duration"])
+          assert video["codec_name"] == "h264", video
+          assert video["width"] == 320 and video["height"] == 180, video
+          assert video["r_frame_rate"] == "24/1", video
+          assert 14.0 <= duration <= 16.0, duration
+          print("MP4 verification passed:", video, "duration_seconds=", duration)
+          PY
+
+      - name: Upload smoke-test video
+        uses: actions/upload-artifact@v4
+        with:
+          name: rehn-blender-smoke-test
+          path: |
+            output/blender-smoke-test.mp4
+            output/blender-smoke-metadata.json
+          if-no-files-found: error
+          retention-days: 7
