@@ -72,6 +72,10 @@ def _configure_render(project: dict, output_path: Path) -> None:
     scene.render.resolution_x = int(render["resolution"]["width"])
     scene.render.resolution_y = int(render["resolution"]["height"])
     scene.render.resolution_percentage = 100
+    # Blender 5.0+ filters file_format choices by media_type.
+    # Keep compatibility with Blender 4.x, where media_type is absent.
+    if hasattr(scene.render.image_settings, "media_type"):
+        scene.render.image_settings.media_type = "VIDEO"
     scene.render.image_settings.file_format = "FFMPEG"
     scene.render.ffmpeg.format = "MPEG4"
     scene.render.ffmpeg.codec = "H264"
