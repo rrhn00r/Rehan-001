@@ -1,55 +1,35 @@
 # Research and Story Protocol
 
-## Research source priority
+## Purpose and inputs
+Turn a proposed true story into an evidence-led brief and traceable narration. Confirm scope, audience, language, duration, and source expectations. Read current production rules and schema/contract when supplied. If web access is unavailable, request sources or prepare a research plan; never invent URLs, citations, quotations, or access dates.
 
-Prefer, in order where relevant:
-1. Primary records, official documents, court records, archives, original datasets, and first-hand material.
-2. Peer-reviewed research and scholarly books.
-3. Reputable journalism with named authors and transparent sourcing.
-4. Specialist reference works and established institutions.
-
-A source's prestige does not automatically prove every claim. Check date, context, methodology, directness, and whether it independently supports the wording used.
+## Source evaluation
+Prefer relevant primary records, official documents, archives, datasets, first-hand material; then peer-reviewed research/scholarly books; reputable journalism; specialist references. Evaluate directness, expertise, date, method, context, independence, and exact support. Repeated copies of one report are not independent corroboration. Prestige alone does not prove a claim. Seek independent corroboration for major/contested claims where feasible.
 
 ## Claim ledger
+Use `templates/claim-ledger.md` when supplied. One atomic, testable statement per claim. Record stable claim ID, neutral statement, status (`verified`, `disputed`, `unknown`, `reconstructed`), supporting/contradicting source IDs, evidence note, and uncertainty.
+- `verified`: available evidence directly supports the wording; not absolute certainty. Must have at least one source ID in project data.
+- `disputed`: explain the disagreement.
+- `unknown`: evidence insufficient; do not infer.
+- `reconstructed`: constructed scene/detail, not verified fact.
+Never use a reconstructed visual as evidence.
 
-Create one atomic claim per material factual statement. For each claim record:
-- Stable claim ID.
-- Exact, neutral statement.
-- Status: `verified`, `disputed`, `unknown`, or `reconstructed`.
-- Supporting source IDs.
-- Short evidence note and relevant conflict/qualification.
+## Conflicts and uncertainty
+Compare sources; do not average incompatible accounts. Check date, definition, method, jurisdiction, translation, and new evidence. Preserve unresolved disagreement or omit the detail. Use cautious language. Do not infer private thoughts, motives, dialogue, exact chronology, or causation from stereotypes or outcomes. Absence of evidence is not proof of non-occurrence.
 
-Do not mark a claim `verified` merely because one low-quality page repeats it. Claims marked verified must have at least one source ID in the project contract; human review must still judge source quality and support.
+## Story structure
+1. Hook: precise question, contradiction, or surprising verified fact.
+2. Context: minimum needed background.
+3. Escalation: 1–3 evidence-backed developments.
+4. Payoff: what evidence establishes or leaves unresolved.
+5. Close: concise insight/question, not fabricated moral.
+Hook must not exaggerate evidence. Retention is not guaranteed.
 
-## Conflict and uncertainty
+## Script and timing
+Link every material factual line to claim IDs. Separate narration, on-screen text, sound notes, and directions. Estimate duration from spoken word count, language-specific pace, and pauses. If too long, narrow/simplify rather than delete qualifications. Make uncertainty audible or omit the line. Avoid invented dialogue.
 
-- Compare sources rather than averaging incompatible accounts.
-- Preserve conflicting versions and explain what cannot be resolved.
-- Use cautious language such as "menurut catatan...", "sumber berbeda menyebutkan...", or "belum dapat dipastikan" when appropriate.
-- If evidence is insufficient, omit the detail or label it unknown.
-- Do not infer a person's thoughts, private motives, or exact dialogue from outcomes or stereotypes.
+## Required output
+Research brief; source list (ID, title, author/publisher, URL/file reference, type, dates actually known); claim ledger; conflicts/gaps; narration with word count and estimated duration; claim-to-script mapping; risky wording/human-review notes; research limitations.
 
-## Story design
-
-A practical short-form structure:
-1. Hook: a precise question, contradiction, or surprising verified fact.
-2. Context: the minimum information needed to understand the situation.
-3. Escalation: 1–3 developments supported by the claim ledger.
-4. Payoff: what the evidence establishes or why the story matters.
-5. Closing: a concise insight or question, not a fabricated moral.
-
-Estimate narration duration using the actual word count and a plausible speaking pace. Do not force a script into 15–60 seconds by removing necessary qualifications. If it does not fit, simplify the story or request a longer format.
-
-## Script traceability
-
-For each factual line, retain the claim ID(s) that support it. Distinguish narration from on-screen labels and production notes. Mark any reconstructed dialogue or scene explicitly; prefer not to invent dialogue at all.
-
-## Output
-
-Produce:
-- Research brief.
-- Claim ledger.
-- Conflict/uncertainty notes.
-- Draft narration with approximate timing.
-- Source list with title, publisher, URL, source type, and access date where available.
-- A list of factual lines requiring careful wording or human review.
+## Phase gate
+Pause for review of material claims and uncertainties before script approval or visual planning.

@@ -1,40 +1,22 @@
 # Visual Planning Protocol
 
-## Identity
+## Inputs
+Read `docs/visual-identity.md`, production rules, approved script, and claim mapping. Do not invent facts to fill visual gaps.
 
-Follow `docs/visual-identity.md`: high-contrast minimalist 2D-on-3D, faceless simple characters, low-poly environments, dynamic but purposeful camera, and the black/white/red/yellow palette. Keep compositions readable on a phone screen.
-
-## Scene breakdown
-
-For each scene define:
-- Stable scene ID and timing in milliseconds.
-- Narrative purpose and linked script segment.
-- Environment and essential props.
-- Characters and their consistent visual traits.
-- Camera framing, angle, movement, and focal subject.
-- Visual beats with stable IDs and timing.
-- Transition into/out of the scene.
-- Required asset paths and provenance/license notes where relevant.
-- Treatment: literal, illustrative, reconstructed, or abstract.
+## Scene specification
+For each scene record stable ID; start/end integer milliseconds; linked script segment and narrative purpose; environment/era/location only as supported; character traits and continuity; props; camera shot/angle/focal subject/movement; ordered timed beats; transitions; treatment (`literal`, `illustrative`, `reconstructed`, `abstract`); linked claim IDs; asset path/name, provenance, source, and license status. Use `templates/storyboard.md` when supplied. Identify gaps, overlaps, and intentional silence.
 
 ## Evidence-safe visualization
+Literal depiction only when details are supported. Use illustrative/abstract imagery for concepts that cannot be shown literally. Label reconstructions in project data and final video when viewers could mistake them for authentic evidence. Never fabricate archival footage, documents, quotations, maps, screenshots, forensic evidence, or photographs. Do not invent uniforms, buildings, tools, gestures, exact geography, or action sequences. Do not imply guilt, motive, causation, or certainty beyond evidence. Avoid misleading likenesses of real people.
 
-- Use literal depiction only when the visual detail is supported.
-- Use illustrative or abstract imagery for concepts that cannot be shown literally.
-- Mark reconstructed scenes clearly in project data and, where audience confusion is possible, in the finished video.
-- Never fabricate archival-looking footage, documents, quotations, maps, or evidence.
-- Avoid precise uniforms, locations, objects, gestures, or sequences unless supported by reliable sources.
-- Do not use visual symbolism to imply guilt, intent, or causation not established by evidence.
+## Identity and continuity
+Follow Rehn identity: high-contrast minimalist 2D-on-3D, faceless simple characters, low-poly environments, purposeful dynamic camera, black/white/red/yellow palette. Maintain phone readability and foreground/background separation. Record silhouette, scale, costume/prop identifiers, screen direction, lighting, palette, and environment anchors. Motion must support a story beat.
 
-## Animation and camera
+## Asset inventory
+Record asset ID, intended path/name, type/scene, origin, source/generation brief, license/permission/attribution, and whether actually created/inspected. Planned assets are not created assets. Do not claim commercial rights without license evidence.
 
-Every movement should communicate a story beat or aid comprehension. Prefer a small number of deliberate motions over constant movement. Specify start/end state and timing for important motion. Keep screen direction, character proportions, and prop continuity consistent between shots.
+## Required output
+Timed scene list; storyboard/beats; character/environment continuity sheet; asset inventory; reconstruction/disclosure notes; Blender handoff only to the level requested and supported.
 
-## Output
-
-Produce:
-- Scene list with timing and narrative purpose.
-- Per-scene environment, character, camera, and visual beats.
-- Asset inventory with source/license/provenance status.
-- Notes for reconstruction labels and factual review.
-- A clear handoff to Blender only if Blender is actually available; otherwise provide implementation-ready scene specifications.
+## Phase gate
+Storyboard is a plan, not a render. Ask user to review timing, reconstruction treatment, and visual direction before JSON or execution.

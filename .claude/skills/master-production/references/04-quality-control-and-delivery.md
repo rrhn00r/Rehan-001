@@ -1,58 +1,28 @@
-# Quality Control and Delivery
+# Quality Control and Delivery Protocol
 
-## Two independent QC layers
-
-### Automated checks
-Use only checks that can be run and observed:
-- JSON parsing and JSON Schema validation.
-- Semantic reference and timing checks.
-- Asset path and file-existence checks where requested.
-- Render metadata inspection.
-- Audio/video stream and duration inspection.
-- Subtitle syntax and timing checks.
-
-A successful automated check proves only the property it tested.
-
-### Human review
-A person must inspect:
-- Source quality and whether evidence supports each factual claim.
-- Script clarity, pacing, tone, and misleading omissions.
-- Visual consistency, readability, continuity, and reconstruction disclosure.
-- Voice intelligibility, clipping, music balance, sound design, and sync.
-- Final playback and subtitle readability.
-
-Never mark human review as passed unless it was actually performed.
+## Principle
+Automated checks and human review are separate. A check proves only what it tested. Missing evidence is not a pass.
 
 ## QC record
+For research, story, visual, audio, and technical categories, record status (`not_checked`, `pass`, `fail`, `needs_review`), exact item inspected, evidence, issue/correction, reviewer/tool, and date. Use project `quality_control.items` or `templates/phase-report.md`.
 
-For each category (research, story, visual, audio, technical), record:
-- Status: `not_checked`, `pass`, `fail`, or `needs_review`.
-- What was inspected.
-- Evidence or file/output inspected.
-- Issues and corrective action.
-- Reviewer or tool, when known.
+## Automated checks
+When tools/files are actually available: JSON parse/schema validation; semantic IDs/references/timing/path checks; asset existence/metadata; render metadata; audio/video streams and duration; subtitle syntax/timing. Record command and actual result. CI does not prove source truth, visual/audio quality, or Claude.ai runtime behavior.
 
-Keep failed and needs-review items visible. Do not turn missing evidence into a pass.
+## Human review
+A person must inspect:
+- Research: source credibility, evidence support, conflicts, uncertainty.
+- Story: factual wording, omissions, clarity, pacing, hook/payoff, duration.
+- Visual: composition, continuity, readability, motion, reconstruction disclosure.
+- Audio: intelligibility, clipping, balance, masking, sound design, sync.
+- Technical: actual playback, subtitle legibility, delivery compatibility.
+Never mark review passed unless a person actually inspected it. A script alone cannot receive visual/audio QC.
 
-## Delivery checklist
+## Final video checklist
+Confirm exact output exists and opens; MP4/H.264; configured dimensions and FPS (24 by default); duration and audio/subtitle sync; watch/listen to actual output; asset license/attribution; no unsupported details presented as fact; delivery manifest. Metadata alone is not playback review. Exit code zero alone is insufficient.
 
-Before describing a video as final:
-- Confirm the output file exists and is readable.
-- Confirm MP4 container and expected H.264 video encoding.
-- Confirm dimensions do not exceed the project's configured limit.
-- Confirm 24 FPS unless the project contract has been deliberately revised.
-- Confirm duration and audio/subtitle synchronization.
-- Watch/listen to the actual output, not only metadata.
-- Confirm asset licenses and attribution obligations.
-- Confirm no unsupported historical detail is presented as fact.
-- Keep a manifest of delivered files and known limitations.
+## Delivery report
+Separate drafted content, created/verified files, automated checks and exact results, human review, failures/open questions, limitations, and manifest.
 
-## Final report
-
-State separately:
-1. What was drafted.
-2. What files were created.
-3. What automated checks ran and their results.
-4. What was reviewed by a human.
-5. What remains incomplete or uncertain.
-6. Exact location of deliverables, only when verified.
+## Release gate
+Do not call project complete/publish-ready while critical research, safety, technical, or human-review items fail or remain unresolved. Report and request approval for corrective action.

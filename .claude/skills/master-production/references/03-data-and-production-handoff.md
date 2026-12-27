@@ -1,54 +1,28 @@
 # Data Contract and Production Handoff
 
-## Canonical data
+## Canonical contract
+Use latest supplied `schemas/project.schema.json`, `schemas/example-project.json`, `docs/data-contract.md`, `docs/validation-rules.md`, and `src/validation/validate_project.py`. Read actual schema and confirm version before writing JSON. Never invent fields, loosen constraints, create a parallel format, or hide unknown values. Placeholders are allowed only if contract permits and they are clearly marked.
 
-Use:
-- Schema: `schemas/project.schema.json`
-- Example: `schemas/example-project.json`
-- Contract notes: `docs/data-contract.md`
-- Validator: `src/validation/validate_project.py`
+## Data discipline
+Current top-level sections: `schema_version`, `project`, `research`, `script`, `visual`, `audio`, `subtitles`, `render`, `quality_control`. Use accepted stable IDs, integer milliseconds, project-relative paths, source→claim→script/visual traceability, and allowed statuses. Never mark a claim verified without source IDs. Do not invent sources, licenses, timestamps, or asset paths. Preserve uncertainty and open questions.
 
-Read the current files before generating project data. Never assume this reference remains current if the schema version changes.
-
-## Required project structure
-
-Populate the current top-level sections exactly as required by the schema:
-`schema_version`, `project`, `research`, `script`, `visual`, `audio`, `subtitles`, `render`, and `quality_control`.
-
-Use integer milliseconds for all timeline values. Use stable IDs. Keep asset paths relative to the project directory. Preserve source-to-claim-to-script/visual traceability.
-
-Do not invent required values. If the schema requires a value that is not known, ask the user or use an explicitly documented neutral placeholder only if the contract permits it. Never make a placeholder look like real research.
-
-## Validation
-
-When a local Python environment is actually available:
+## Validation sequence
+When a real local Python environment and repository are available, and installation is approved if needed:
 1. Confirm Python version and working directory.
-2. Install only the declared validation dependency if permitted: `python -m pip install -r requirements-validation.txt`.
+2. Install pinned dependency only if needed/approved: `python -m pip install -r requirements-validation.txt`.
 3. Run `python -m src.validation.validate_project PATH_TO_PROJECT.json`.
-4. If local assets should be checked, add `--check-assets`.
-5. Run tests with `python -m unittest discover -s tests -v` when the repository test suite is available.
+4. Add `--check-assets` only when assets are present and expected.
+5. Run `python -m unittest discover -s tests -v` when checking repository tests.
+Report exact command, environment, exit status, and visible counts. If unavailable, provide commands and say not run. JSON parsing is not schema validation; schema validation is not fact-checking.
 
-Report the exact command, exit status, and test count. Do not state tests passed if they were not executed. Do not silently skip validation errors.
+## Blender
+If unavailable, provide implementation brief/script draft only. If available, confirm version/path, inspect scripts, use disposable project directory/no network/no secrets/least privilege/resource limits, execute only with approval, and inspect output. If safe isolation is unavailable, do not recommend risky execution.
 
-## Blender handoff
+## Audio
+Specify language, voice, pronunciation, pacing, pauses, loudness if known, separate tracks, source, and license. Script/prompt is not an audio file.
 
-If Blender is not available, produce a written scene implementation brief; do not claim a .blend file or render exists.
+## FFmpeg
+If unavailable, prepare an unexecuted command plan. If available, inspect command, inputs, codecs, overwrite behavior, and output path; execute only with approval. Verify actual container, streams, duration, frame rate, resolution, subtitle timing, and playback.
 
-If Blender is available:
-- Check version and executable path.
-- Inspect generated Python scripts before execution.
-- Prefer a disposable working directory, no network, no secrets, restricted filesystem access, and resource/time limits.
-- Do not run scripts from untrusted sources or with unnecessary privileges.
-- Save outputs to a project-scoped directory and inspect the resulting file.
-
-## Audio handoff
-
-Record voiceover requirements, pronunciation notes, language, pacing, pauses, music/ambience/foley/effect layers, timing, and asset licensing. Do not imply generated audio exists when only a script or prompt has been prepared.
-
-## FFmpeg handoff
-
-If FFmpeg is unavailable, prepare a command plan and explain it is unexecuted. If available, inspect the command and input paths before execution. Verify the output container, video/audio streams, duration, frame rate, resolution, subtitle timing, and playback before reporting completion.
-
-## No silent side effects
-
-Do not install software, overwrite assets, delete files, access unrelated directories, upload assets, commit, publish, or deploy without the relevant user approval.
+## Side-effect boundary
+No installation, overwrite, deletion, external upload, repository write, commit, merge, publication, or deployment without explicit scoped approval. Never expose credentials or access unrelated private files.
