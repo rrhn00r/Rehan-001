@@ -50,14 +50,23 @@ class ProductionFoundationTests(unittest.TestCase):
 
     def test_project_metadata_resolves_voiceover_relative_to_project(self):
         with tempfile.TemporaryDirectory() as directory:
-            project_path = Path(directory) / "project.json"
-            project_path.write_text(json.dumps({
-                "schema_version":"1.0.0",
-                "audio":{"tracks":[{"kind":"voiceover","asset_path":"assets/voice.wav"}]},
-                "subtitles":{"enabled":True,"cues":[{"id":"c1","start_ms":0,"end_ms":1000,"text":"Test"}]}
-            }), encoding="utf-8")
+            root = Path(directory)
+            project_path = root / "project.json"
+            project = json.loads((ROOT / "schemas" / "example-project.json").read_text(encoding="utf-8"))
+            asset = root / "assets" / "voice.wav"
+            asset.parent.mkdir(parents=True)
+            asset.write_bytes(b"placeholder audio fixture")
+            project["audio"]["tracks"] = [{
+                "id": "narration",
+                "kind": "voiceover",
+                "start_ms": 0,
+                "end_ms": 1000,
+                "asset_path": "assets/voice.wav",
+                "license_note": "Test fixture only"
+            }]
+            project_path.write_text(json.dumps(project), encoding="utf-8")
             voiceover, cues = project_assets(project_path)
-            self.assertEqual(voiceover, (Path(directory) / "assets/voice.wav").resolve())
+            self.assertEqual(voiceover, asset.resolve())
             self.assertEqual(len(cues), 1)
 
     def test_output_is_configured_not_to_overwrite(self):
