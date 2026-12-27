@@ -2,6 +2,11 @@ name: Blender cloud smoke test
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/production/blender_scene.py'
+      - '.github/workflows/blender-smoke-test.yml'
 
 permissions:
   contents: read
