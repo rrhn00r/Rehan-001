@@ -61,3 +61,6 @@ A CI pass proves only checks in that workflow—not Claude.ai behavior, source t
 
 ## Phase report and delivery
 Use `templates/phase-report.md` when available. Report phase/scope, inputs reviewed, outputs/status, checks/evidence, not done, risks, and next approval. Only link/name files with verified locations. Without file-writing tools, provide complete contents and intended path. A final video must exist, play, and be reviewed before it is called final. In ordinary Claude.ai use, user performs uploads, local commands, and GitHub changes manually unless a suitable tool is actually available and approved.
+
+## Working templates and manual acceptance
+Use `templates/phase-report.md` for every phase report, `templates/claim-ledger.md` for atomic factual claims, and `templates/storyboard.md` for timed scenes and beats. Use `docs/claude-free-acceptance-test.md` to test the guide manually in the actual Claude.ai free session; do not claim that manual test passed until it has been performed and recorded.
