@@ -1,50 +1,50 @@
 # Fondasi Production Pipeline (Tahap 8)
 
 ## Status dan batas
-Tahap ini menambahkan starter generator Blender dan helper assembly FFmpeg yang digunakan secara lokal. Kode belum membuktikan hasil render atau kualitas visual/audio. Blender dan FFmpeg harus tersedia pada komputer pengguna dan dijalankan manual. Tidak ada ketergantungan Claude Code atau layanan AI berbayar.
+Tahap ini menyediakan starter generator Blender dan helper assembly FFmpeg lokal. CI menguji validator, Python syntax, pemetaan argumen, dan pemrosesan metadata. CI tidak menjalankan Blender atau FFmpeg dan tidak membuktikan kualitas hasil render. Kedua aplikasi harus tersedia pada komputer pengguna.
 
 ## Alur
-1. Validasi project JSON dengan validator repository.
-2. Jalankan generator Blender untuk membuat video visual dasar.
-3. Periksa hasil render secara manual.
-4. Jalankan helper FFmpeg untuk menggabungkan voiceover dan subtitle opsional.
-5. Putar dan tinjau MP4 akhir; catat hasil QC.
+1. Validasi project JSON.
+2. Render video visual dasar dengan Blender.
+3. Periksa hasil render.
+4. Baca metadata audio dan subtitle dari project JSON, lalu rakit MP4 dengan FFmpeg.
+5. Putar dan tinjau MP4 akhir; catat QC manusia.
 
 ## Persiapan
-Pastikan Python 3.11+, dependency validasi, Blender, dan FFmpeg tersedia. Catat versi aktual sebelum produksi. Jalankan kode hanya setelah meninjaunya.
+Pastikan Python 3.11+, dependency validasi, Blender, dan FFmpeg tersedia. Catat versi aktual sebelum produksi.
 
 ```bash
 python -m pip install -r requirements-validation.txt
 python -m src.validation.validate_project schemas/example-project.json
+python -m unittest discover -s tests -v
 ```
 
 ## Generator Blender
-Jalankan dari root repository:
-
 ```bash
 blender --background --python src/production/blender_scene.py -- --project schemas/example-project.json --output output/visual-only.mp4
 ```
 
-Generator membuat backdrop warna, teks beat pertama, dan simbol geometris untuk setiap `visual.scenes`. Ini placeholder teknis, bukan karakter/scene final, simulasi, atau visual siap publikasi. Output yang sudah ada tidak ditimpa.
+Generator membuat backdrop warna, teks beat pertama, dan simbol geometris per scene. Mendukung timing scene, lensa awal, gerakan push-in sederhana, resolusi, FPS, serta pilihan EEVEE/Cycles. Ini placeholder teknis, bukan karakter atau scene final. Output yang sudah ada tidak ditimpa.
 
-## Assembly FFmpeg
+## Assembly dari project JSON (direkomendasikan)
+```bash
+python -m src.production.assemble_video --video output/visual-only.mp4 --project schemas/example-project.json --output output/final.mp4
+```
 
+Mode ini membaca satu track `voiceover` dan subtitle cues dari project JSON. Asset audio dicari relatif terhadap lokasi file project. Timing start/end dan gain track voiceover diterapkan. Subtitle SRT sementara dibuat dari cues, lalu disematkan sebagai soft subtitle MP4. Jenis track musik, ambience, foley, dan effect belum didukung dan akan ditolak secara eksplisit agar tidak hilang diam-diam.
+
+## Assembly manual
 ```bash
 python -m src.production.assemble_video --video output/visual-only.mp4 --voiceover assets/voiceover.wav --subtitles assets/captions.srt --output output/final.mp4
 ```
-
-Hilangkan `--voiceover` atau `--subtitles` bila tidak digunakan. SRT disematkan sebagai soft subtitle MP4, bukan dibakar ke gambar. Output tidak ditimpa. Audio dan subtitle harus disiapkan pengguna.
+Opsi voiceover dan subtitle boleh dihilangkan. Output tidak ditimpa.
 
 ## Batasan starter
-- Generator menggunakan timing scene dan beat pertama; belum mengimplementasikan seluruh detail kamera, karakter, asset_paths, dan animasi khusus.
-- Audio track JSON belum otomatis dipetakan; file voiceover/SRT diberikan eksplisit melalui CLI.
-- Belum ada normalisasi loudness, musik otomatis, efek suara, atau subtitle karaoke.
-- Tidak ada pemeriksaan kualitas visual/audio otomatis; pemutaran dan human review wajib.
+- Visual masih berupa placeholder geometris; belum ada karakter faceless lengkap, aset eksternal, atau interpretasi semua treatment visual.
+- Gerakan kamera yang didukung hanya push-in sederhana; shot types dan gerakan lain belum diimplementasikan.
+- Maksimal satu voiceover; musik, ambience, foley, dan efek belum dimix.
+- Belum ada normalisasi loudness, subtitle karaoke, pemeriksaan kualitas visual/audio otomatis, atau human review otomatis.
 - Tidak ada instalasi otomatis, pengunduhan aset, akses jaringan, commit, atau publikasi.
 
-## Pemeriksaan
-Unit tests memeriksa sintaks generator (tanpa menjalankan Blender) dan konstruksi argumen FFmpeg. Tes tidak menjalankan Blender/FFmpeg dan tidak membuktikan video berhasil dibuat.
-
-```bash
-python -m unittest discover -s tests -v
-```
+## Bukti pengujian
+Unit tests memeriksa sintaks generator tanpa Blender, pemetaan argumen FFmpeg, timing/gain voiceover, resolusi metadata, dan pembuatan SRT. Tes tersebut tidak menjalankan Blender/FFmpeg dan tidak membuktikan video nyata berhasil dibuat. Pemutaran video dan QC manusia tetap wajib.

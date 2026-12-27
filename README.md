@@ -35,7 +35,6 @@ Sistem produksi modular untuk video pendek **Animated True Story Short** berbasi
 - [Storyboard](templates/storyboard.md)
 
 ## Validasi dan tes lokal
-Dari root repository:
 ```bash
 python -m pip install -r requirements-validation.txt
 python -m src.validation.validate_project schemas/example-project.json
@@ -47,4 +46,4 @@ Tambahkan `--check-assets` untuk pemeriksaan aset lokal. Periksa tab Actions unt
 Target proyek adalah Claude.ai gratis, bukan Claude Code. Pengguna harus mengunggah/menempelkan Master Skill dan dokumen terkait. File tidak otomatis menjadi Skill aktif, slash command, atau memberi akses GitHub/terminal/Python/Blender/FFmpeg.
 
 ## Status
-Fondasi, schema, validator, workflow, dan integrasi repository telah ditambahkan. Starter Blender/FFmpeg kini disediakan untuk eksekusi lokal; render nyata, integrasi audio, uji manual Claude.ai, dan QC manusia harus dilakukan secara nyata. Jangan menganggapnya teruji hanya dari CI.
+Fondasi proyek, schema, validator, workflow, dan production starter telah ditambahkan. Render nyata, integrasi media lokal, uji manual Claude.ai, dan QC manusia harus dilakukan secara nyata; jangan menganggapnya teruji hanya dari CI.
