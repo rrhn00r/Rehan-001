@@ -13,6 +13,10 @@ import math
 import sys
 from pathlib import Path
 
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
+
 
 def _arguments() -> argparse.Namespace:
     raw = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -155,14 +159,12 @@ def build(project: dict, output_path: Path) -> None:
 
 def main() -> int:
     args = _arguments()
-    project_path, output_path = args.project.resolve(), args.output.resolve()
-    if output_path.exists():
-        print(f"ERROR: output sudah ada, tidak ditimpa: {output_path}", file=sys.stderr)
-        return 2
+    from src.validation.runtime import resolve_output_path, validate_project_or_raise
+
     try:
+        project_path = validate_project_or_raise(args.project, check_assets=True)
+        output_path = resolve_output_path(args.output)
         project = json.loads(project_path.read_text(encoding="utf-8"))
-        if project.get("schema_version") != "1.0.0":
-            raise ValueError("Schema version harus 1.0.0.")
         output_path.parent.mkdir(parents=True, exist_ok=True)
         build(project, output_path)
     except Exception as exc:

@@ -4,7 +4,7 @@
 Tahap ini menyediakan starter generator Blender dan helper assembly FFmpeg lokal. CI menguji validator, Python syntax, pemetaan argumen, dan pemrosesan metadata. CI tidak menjalankan Blender atau FFmpeg dan tidak membuktikan kualitas hasil render. Kedua aplikasi harus tersedia pada komputer pengguna.
 
 ## Alur
-1. Validasi project JSON.
+1. Pipeline Blender dan FFmpeg project mode menjalankan validasi schema, referensi, timeline, dan path secara wajib sebelum membaca metadata produksi. Referensi aset lokal juga diperiksa keberadaannya.
 2. Render video visual dasar dengan Blender.
 3. Periksa hasil render.
 4. Baca metadata audio dan subtitle dari project JSON, lalu rakit MP4 dengan FFmpeg.
@@ -48,3 +48,7 @@ Opsi voiceover dan subtitle boleh dihilangkan. Output tidak ditimpa.
 
 ## Bukti pengujian
 Unit tests memeriksa sintaks generator tanpa Blender, pemetaan argumen FFmpeg, timing/gain voiceover, resolusi metadata, dan pembuatan SRT. Tes tersebut tidak menjalankan Blender/FFmpeg dan tidak membuktikan video nyata berhasil dibuat. Pemutaran video dan QC manusia tetap wajib.
+
+
+## Validasi dan batas path
+Lihat [Validation Hardening](validation-hardening.md). Output produksi baru harus berada di dalam workspace aktif dan file yang sudah ada tidak ditimpa. Aset yang dirujuk project harus berada di dalam direktori project; symlink yang mengarah keluar ditolak.

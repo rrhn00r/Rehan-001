@@ -9,6 +9,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+from src.validation.runtime import (
+    resolve_output_path, resolve_project_asset, validate_project_or_raise,
+)
+
 
 def srt_timestamp(milliseconds: int) -> str:
     hours, remainder = divmod(milliseconds, 3_600_000)
@@ -31,9 +35,8 @@ def write_srt(cues: list[dict], destination: Path) -> None:
 
 
 def project_assets(project_path: Path) -> tuple[Path | None, list[dict]]:
+    project_path = validate_project_or_raise(project_path, check_assets=True)
     project = json.loads(project_path.read_text(encoding="utf-8"))
-    if project.get("schema_version") != "1.0.0":
-        raise ValueError("Schema version harus 1.0.0.")
     tracks = project.get("audio", {}).get("tracks", [])
     voice_tracks = [track for track in tracks if track.get("kind") == "voiceover"]
     unsupported = [track for track in tracks if track.get("kind") != "voiceover"]
@@ -44,7 +47,7 @@ def project_assets(project_path: Path) -> tuple[Path | None, list[dict]]:
         raise ValueError("Starter pipeline mendukung maksimal satu track voiceover.")
     voiceover = None
     if voice_tracks:
-        voiceover = (project_path.parent / voice_tracks[0]["asset_path"]).resolve()
+        voiceover = resolve_project_asset(project_path, voice_tracks[0]["asset_path"])
     subtitle_data = project.get("subtitles", {})
     cues = subtitle_data.get("cues", []) if subtitle_data.get("enabled", False) else []
     return voiceover, cues
@@ -88,6 +91,7 @@ def assemble(video: Path, output: Path, voiceover: Path | None = None,
              subtitles: Path | None = None, ffmpeg: str = "ffmpeg",
              voice_start_ms: int = 0, voice_end_ms: int | None = None,
              voice_gain_db: float = 0.0) -> None:
+    output = resolve_output_path(output)
     for label, path in (("video", video), ("voiceover", voiceover), ("subtitle", subtitles)):
         if path is not None and not path.is_file():
             raise FileNotFoundError(f"File {label} tidak ditemukan: {path}")
@@ -108,6 +112,8 @@ def assemble(video: Path, output: Path, voiceover: Path | None = None,
 
 def assemble_project(video: Path, output: Path, project_path: Path,
                      ffmpeg: str = "ffmpeg") -> None:
+    project_path = validate_project_or_raise(project_path, check_assets=True)
+    output = resolve_output_path(output)
     voiceover, cues = project_assets(project_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary_subtitle = None
