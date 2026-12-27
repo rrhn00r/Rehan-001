@@ -17,6 +17,7 @@ Sistem produksi modular untuk membuat video pendek **Animated True Story Short**
 
 ## Panduan
 - [Instruksi proyek untuk Claude](CLAUDE.md)
+- [Master Production Skill](.claude/skills/master-production/SKILL.md)
 - [Arsitektur](docs/architecture.md)
 - [Identitas visual](docs/visual-identity.md)
 - [Aturan produksi](docs/production-rules.md)
@@ -35,5 +36,8 @@ python -m unittest discover -s tests -v
 
 Tambahkan `--check-assets` pada perintah validator untuk memeriksa keberadaan aset lokal yang dirujuk.
 
+## Menggunakan Master Skill
+Pada Claude Code yang mendukung Agent Skills, Skill dapat dipanggil dengan `/master-production`. Skill juga dapat digunakan sebagai instruksi workflow dengan membaca file `.claude/skills/master-production/SKILL.md` pada host yang mendukung format tersebut. Dukungan dan pemanggilan bergantung pada aplikasi/versi host; keberadaan file di repository tidak otomatis memasang atau mengaktifkan Skill.
+
 ## Status
-Fondasi proyek, kontrak data, dan validator awal telah ditambahkan. Validator perlu dijalankan di lingkungan Python dengan dependensi terpasang sebelum dianggap teruji. Blender, FFmpeg, Master Skill, dan pipeline end-to-end belum dinyatakan tersedia.
+Fondasi proyek, kontrak data, validator awal, dan instruksi Master Production Skill telah ditambahkan. Validator dan Skill perlu diuji di host sasaran sebelum dianggap operasional. Blender, FFmpeg, dan pipeline end-to-end belum dinyatakan tersedia.
