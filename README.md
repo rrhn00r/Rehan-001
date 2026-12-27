@@ -26,6 +26,7 @@ Sistem produksi modular untuk video pendek **Animated True Story Short** berbasi
 - [Kontrak data](docs/data-contract.md)
 - [Aturan validasi](docs/validation-rules.md)
 - [Integrasi](docs/skill-integration.md)
+- [Production pipeline](docs/production-pipeline.md)
 - [Keselamatan](docs/safety.md)
 
 ## Template
@@ -33,7 +34,7 @@ Sistem produksi modular untuk video pendek **Animated True Story Short** berbasi
 - [Claim ledger](templates/claim-ledger.md)
 - [Storyboard](templates/storyboard.md)
 
-## Validasi lokal
+## Validasi dan tes lokal
 Dari root repository:
 ```bash
 python -m pip install -r requirements-validation.txt
@@ -46,4 +47,4 @@ Tambahkan `--check-assets` untuk pemeriksaan aset lokal. Periksa tab Actions unt
 Target proyek adalah Claude.ai gratis, bukan Claude Code. Pengguna harus mengunggah/menempelkan Master Skill dan dokumen terkait. File tidak otomatis menjadi Skill aktif, slash command, atau memberi akses GitHub/terminal/Python/Blender/FFmpeg.
 
 ## Status
-Fondasi, schema, validator, workflow, dan integrasi repository telah ditambahkan. Uji manual perilaku Claude.ai dan produksi Blender/FFmpeg tetap harus dilakukan secara nyata; jangan menganggapnya teruji hanya dari CI.
+Fondasi, schema, validator, workflow, dan integrasi repository telah ditambahkan. Starter Blender/FFmpeg kini disediakan untuk eksekusi lokal; render nyata, integrasi audio, uji manual Claude.ai, dan QC manusia harus dilakukan secara nyata. Jangan menganggapnya teruji hanya dari CI.
